@@ -116,6 +116,30 @@
         "tests/test_domain.py::NewsletterTests.test_payment_after_measurement_window_rejected",
         "tests/test_domain.py::NewsletterTests.test_boolean_budget_rejected_and_consent_required"
       ]
+    },
+    {
+      "name": "代订柜台·两版预演与回单",
+      "paths": [
+        "counter/domain.py",
+        "counter/samples.py",
+        "counter/metrics.py",
+        "counter/policy.py",
+        "counter/store.py",
+        "counter/service.py",
+        "counter/demo.py"
+      ],
+      "tests": [
+        "tests/test_counter.py::DomainRuleTests.test_blank_with_same_query_as_south_order_gets_recommended_only_in_trial",
+        "tests/test_counter.py::MetricsTests.test_original_readouts_match_rehearsal_figures",
+        "tests/test_counter.py::MetricsTests.test_corrected_readouts",
+        "tests/test_counter.py::MetricsTests.test_no_sample_category_is_marked",
+        "tests/test_counter.py::PolicyTests.test_live_chosen_because_zero_false_recommendation_promise",
+        "tests/test_counter.py::ReleaseAndReceiptTests.test_stale_receipt_cannot_open_counter_and_live_still_served",
+        "tests/test_counter.py::ReleaseAndReceiptTests.test_retry_release_does_not_reopen_edition_or_duplicate_audit",
+        "tests/test_counter.py::ReleaseAndReceiptTests.test_superseded_receipt_is_invalid_after_newer_release",
+        "tests/test_counter.py::ReleaseAndReceiptTests.test_receipt_and_readouts_survive_restart",
+        "tests/test_counter.py::ConcurrentCounterTests.test_four_workers_e2e_p95_under_50ms_and_first_item_matches_live"
+      ]
     }
   ],
   "pitfalls": [
@@ -154,6 +178,30 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "试刊版把与桥南订条同条件的空单误荐成桥南，违背对空单读者少打扰的承诺",
+      "test": "tests/test_counter.py::DomainRuleTests.test_blank_with_same_query_as_south_order_gets_recommended_only_in_trial"
+    },
+    {
+      "risk": "拿更正前的旧回单开柜，未放行或被取代的回单应失效且柜台仍照在售版接单",
+      "test": "tests/test_counter.py::ReleaseAndReceiptTests.test_stale_receipt_cannot_open_counter_and_live_still_served"
+    },
+    {
+      "risk": "放行重试重复开版或重复审计",
+      "test": "tests/test_counter.py::ReleaseAndReceiptTests.test_retry_release_does_not_reopen_edition_or_duplicate_audit"
+    },
+    {
+      "risk": "服务重启后回单对不上班版与两项命中率/误荐率读数",
+      "test": "tests/test_counter.py::ReleaseAndReceiptTests.test_receipt_and_readouts_survive_restart"
+    },
+    {
+      "risk": "某类样单为 0 时把空集当成 0% 而未注明没有样单",
+      "test": "tests/test_counter.py::MetricsTests.test_no_sample_category_is_marked"
+    },
+    {
+      "risk": "四位值班员并发预演的 p95 延迟超过 50 毫秒 SLO",
+      "test": "tests/test_counter.py::ConcurrentCounterTests.test_four_workers_e2e_p95_under_50ms_and_first_item_matches_live"
     }
   ]
 }
